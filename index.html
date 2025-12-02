@@ -1,0 +1,1998 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>光环CPPO价格计算器</title>
+    <script src="https://cdn.jsdelivr.net/npm/decimal.js@10.4.3/decimal.min.js"></script>
+    <style>/**
+ * Price Distribution Calculator Styles
+ * 价格分账计算器样式表
+ */
+
+/* ===== Reset & Base Styles ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    /* Color Palette */
+    --primary-color: #3498db;
+    --primary-dark: #2980b9;
+    --secondary-color: #2c3e50;
+    --secondary-dark: #1a252f;
+    --accent-color: #e67e22;
+    --success-color: #27ae60;
+    --warning-color: #f39c12;
+    --danger-color: #e74c3c;
+    --info-color: #3498db;
+    
+    /* Neutral Colors */
+    --text-primary: #2c3e50;
+    --text-secondary: #555;
+    --text-muted: #7f8c8d;
+    --border-color: #ddd;
+    --border-light: #e9ecef;
+    
+    /* Background Colors */
+    --bg-primary: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-tertiary: #f5f5f5;
+    --bg-disabled: #ecf0f1;
+    
+    /* Shadows */
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.12);
+    --shadow-xl: 0 15px 30px rgba(0, 0, 0, 0.15);
+    
+    /* Spacing */
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    
+    /* Border Radius */
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
+    
+    /* Transitions */
+    --transition-fast: 0.15s ease;
+    --transition-base: 0.3s ease;
+    --transition-slow: 0.5s ease;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
+    line-height: 1.6;
+    color: var(--text-primary);
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+}
+
+/* ===== Header Styles ===== */
+header {
+    background: linear-gradient(135deg, var(--secondary-color) 0%, var(--secondary-dark) 100%);
+    color: white;
+    padding: var(--spacing-2xl) var(--spacing-xl);
+    text-align: center;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    overflow: hidden;
+}
+
+header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="40" fill="rgba(255,255,255,0.03)"/></svg>');
+    opacity: 0.5;
+}
+
+header h1 {
+    margin-bottom: var(--spacing-sm);
+    font-size: 2.5rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    position: relative;
+    z-index: 1;
+}
+
+header p {
+    opacity: 0.9;
+    font-size: 1.1rem;
+    font-weight: 300;
+    position: relative;
+    z-index: 1;
+}
+
+/* ===== Main Container ===== */
+main {
+    max-width: 1600px;
+    margin: var(--spacing-xl) auto;
+    padding: 0 var(--spacing-md);
+}
+
+.container {
+    width: 100%;
+}
+
+/* ===== Modules Wrapper ===== */
+.modules-wrapper {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-xl);
+    margin-bottom: var(--spacing-xl);
+}
+
+/* ===== Calculator Module ===== */
+.calculator-module {
+    background: var(--bg-primary);
+    padding: var(--spacing-xl);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-xl);
+    transition: transform var(--transition-base), box-shadow var(--transition-base);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+}
+
+.calculator-module:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+/* ===== Module Header ===== */
+.module-header {
+    border-bottom: 3px solid var(--primary-color);
+    padding-bottom: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+    position: relative;
+}
+
+.module-header::after {
+    content: '';
+    position: absolute;
+    bottom: -3px;
+    left: 0;
+    width: 60px;
+    height: 3px;
+    background: var(--accent-color);
+    border-radius: 2px;
+}
+
+.module-header h2 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--secondary-color);
+    margin-bottom: var(--spacing-xs);
+}
+
+.module-description {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    font-weight: 400;
+}
+
+/* ===== Sections ===== */
+.config-section,
+.input-section,
+.results-section {
+    margin-bottom: var(--spacing-xl);
+}
+
+.config-section h3,
+.input-section h3,
+.results-section h3 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: var(--spacing-md);
+    color: var(--secondary-color);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.config-section h3::before {
+    content: '⚙️';
+    font-size: 1.1rem;
+}
+
+.input-section h3::before {
+    content: '📝';
+    font-size: 1.1rem;
+}
+
+.results-section h3::before {
+    content: '📊';
+    font-size: 1.1rem;
+}
+
+/* ===== Form Styles ===== */
+.form-group {
+    margin-bottom: var(--spacing-md);
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: var(--spacing-xs);
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    letter-spacing: 0.3px;
+}
+
+.form-control {
+    width: 100%;
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    font-family: inherit;
+    transition: all var(--transition-fast);
+    background-color: var(--bg-primary);
+}
+
+.form-control:hover {
+    border-color: var(--primary-color);
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    background-color: var(--bg-primary);
+}
+
+.form-control:disabled {
+    background-color: var(--bg-disabled);
+    cursor: not-allowed;
+    opacity: 0.6;
+    border-color: var(--border-light);
+}
+
+.form-control.error {
+    border-color: var(--danger-color);
+    background-color: #fef5f5;
+    animation: shake 0.3s ease;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+/* Input number styling */
+input[type="number"].form-control {
+    font-family: 'Courier New', Consolas, Monaco, monospace;
+    font-weight: 500;
+}
+
+/* Select styling */
+select.form-control {
+    cursor: pointer;
+    appearance: none;
+    background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12"><path fill="%23555" d="M6 9L1 4h10z"/></svg>');
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    padding-right: 2.5rem;
+}
+
+/* ===== Error Message Styles ===== */
+.error-message {
+    color: var(--danger-color);
+    font-size: 0.85rem;
+    margin-top: var(--spacing-xs);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    animation: fadeIn var(--transition-base);
+}
+
+.error-message::before {
+    content: '⚠️';
+    font-size: 0.9rem;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===== Result Styles ===== */
+.result-group {
+    margin-bottom: var(--spacing-lg);
+    padding: var(--spacing-md);
+    background: linear-gradient(135deg, var(--bg-secondary) 0%, #ffffff 100%);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-light);
+    box-shadow: var(--shadow-sm);
+    transition: all var(--transition-base);
+}
+
+.result-group:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateX(2px);
+}
+
+.result-group h4 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: var(--spacing-md);
+    color: var(--secondary-color);
+    padding-bottom: var(--spacing-xs);
+    border-bottom: 2px solid var(--primary-color);
+    display: inline-block;
+}
+
+.result-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--spacing-sm) 0;
+    border-bottom: 1px solid var(--border-light);
+    transition: background-color var(--transition-fast);
+}
+
+.result-item:hover {
+    background-color: rgba(52, 152, 219, 0.05);
+    padding-left: var(--spacing-xs);
+    padding-right: var(--spacing-xs);
+    border-radius: var(--radius-sm);
+}
+
+.result-item:last-child {
+    border-bottom: none;
+}
+
+.result-label {
+    color: var(--text-secondary);
+    font-weight: 500;
+    font-size: 0.95rem;
+}
+
+.result-value {
+    font-family: 'Courier New', Consolas, Monaco, monospace;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--secondary-color);
+    background-color: rgba(52, 152, 219, 0.08);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--radius-sm);
+    min-width: 120px;
+    text-align: right;
+}
+
+.result-value.adjusted {
+    color: var(--accent-color);
+    background-color: rgba(230, 126, 34, 0.1);
+    font-weight: 800;
+    animation: pulse 1.5s ease infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.02);
+    }
+}
+
+/* ===== Validation Result Styles ===== */
+.validation-result {
+    background: linear-gradient(135deg, #fff3cd 0%, #fffaeb 100%);
+    border: 2px solid var(--warning-color);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-md);
+    margin-top: var(--spacing-md);
+    box-shadow: var(--shadow-md);
+    animation: slideIn var(--transition-base);
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.validation-result h4 {
+    color: #856404;
+    font-weight: 700;
+    margin-bottom: var(--spacing-md);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.validation-result h4::before {
+    content: '🔄';
+    font-size: 1.2rem;
+}
+
+.validation-result .result-item {
+    border-bottom-color: rgba(243, 156, 18, 0.2);
+}
+
+.validation-result .result-value {
+    background-color: rgba(255, 255, 255, 0.6);
+}
+
+/* ===== Footer Styles ===== */
+footer {
+    text-align: center;
+    padding: var(--spacing-xl);
+    color: white;
+    font-size: 0.9rem;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: var(--radius-lg);
+    margin: var(--spacing-xl) var(--spacing-md);
+    box-shadow: var(--shadow-md);
+}
+
+footer p {
+    margin: 0;
+    font-weight: 300;
+}
+
+/* ===== Responsive Design ===== */
+@media (max-width: 1200px) {
+    .modules-wrapper {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-lg);
+    }
+    
+    header h1 {
+        font-size: 2rem;
+    }
+    
+    .calculator-module {
+        padding: var(--spacing-lg);
+    }
+}
+
+@media (max-width: 768px) {
+    header {
+        padding: var(--spacing-lg) var(--spacing-md);
+    }
+    
+    header h1 {
+        font-size: 1.75rem;
+    }
+    
+    header p {
+        font-size: 1rem;
+    }
+    
+    main {
+        margin: var(--spacing-md) auto;
+        padding: 0 var(--spacing-sm);
+    }
+    
+    .calculator-module {
+        padding: var(--spacing-md);
+        border-radius: var(--radius-lg);
+    }
+    
+    .module-header h2 {
+        font-size: 1.5rem;
+    }
+    
+    .result-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--spacing-xs);
+    }
+    
+    .result-value {
+        width: 100%;
+        text-align: left;
+    }
+    
+    .modules-wrapper {
+        gap: var(--spacing-md);
+    }
+}
+
+@media (max-width: 480px) {
+    header h1 {
+        font-size: 1.5rem;
+    }
+    
+    .calculator-module {
+        padding: var(--spacing-sm);
+    }
+    
+    .form-control {
+        font-size: 0.95rem;
+    }
+    
+    .result-value {
+        font-size: 0.95rem;
+        min-width: auto;
+    }
+}
+
+/* ===== Print Styles ===== */
+@media print {
+    body {
+        background: white;
+    }
+    
+    header {
+        background: var(--secondary-color);
+        box-shadow: none;
+    }
+    
+    .calculator-module {
+        box-shadow: none;
+        border: 1px solid var(--border-color);
+        page-break-inside: avoid;
+    }
+    
+    .modules-wrapper {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-control {
+        border: 1px solid var(--border-color);
+    }
+}
+
+/* ===== Accessibility Enhancements ===== */
+.form-control:focus-visible {
+    outline: 3px solid var(--primary-color);
+    outline-offset: 2px;
+}
+
+.result-value:focus {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    .form-control {
+        border-width: 3px;
+    }
+    
+    .result-value {
+        border: 2px solid var(--text-primary);
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ===== Utility Classes ===== */
+.text-center {
+    text-align: center;
+}
+
+.text-muted {
+    color: var(--text-muted);
+}
+
+.mt-1 { margin-top: var(--spacing-sm); }
+.mt-2 { margin-top: var(--spacing-md); }
+.mt-3 { margin-top: var(--spacing-lg); }
+
+.mb-1 { margin-bottom: var(--spacing-sm); }
+.mb-2 { margin-bottom: var(--spacing-md); }
+.mb-3 { margin-bottom: var(--spacing-lg); }
+
+.hidden {
+    display: none;
+}
+
+.visible {
+    display: block;
+}
+
+/* ===== Button Styles ===== */
+.button-group {
+    display: flex;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-lg);
+}
+
+.btn {
+    padding: var(--spacing-sm) var(--spacing-xl);
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-base);
+    text-align: center;
+    flex: 1;
+    box-shadow: var(--shadow-sm);
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn:active {
+    transform: translateY(0);
+    box-shadow: var(--shadow-sm);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, #1f6391 100%);
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: linear-gradient(135deg, #7f8c8d 0%, #6c7a7b 100%);
+}
+
+@media (max-width: 480px) {
+    .button-group {
+        flex-direction: column;
+    }
+    
+    .btn {
+        width: 100%;
+    }
+}
+    </style>
+</head>
+<body>
+    <header>
+        <h1>光环CPPO价格计算器</h1>
+        <p>亚马逊云科技Marketplace中国区产品价格和分账计算工具</p>
+    </header>
+
+    <main class="container">
+        <div class="modules-wrapper">
+            <!-- Scenario 1: 含税总价 → ISV未税成本价 -->
+            <section id="module1" class="calculator-module">
+                <div class="module-header">
+                    <h2>场景1：计算ISV未税成本价</h2>
+                    <p class="module-description">从含税总价反推ISV未税成本价</p>
+                </div>
+                <div class="module-content">
+                    <!-- Configuration Section -->
+                    <div class="config-section">
+                        <h3>产品配置</h3>
+                        <div class="form-group">
+                            <label for="m1-product-type">产品类型</label>
+                            <select id="m1-product-type" class="form-control">
+                                <option value="SaaS">SaaS</option>
+                                <option value="AMI">AMI</option>
+                                <option value="ProfessionalService">Professional Service</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="m1-cppo">光环CPPO付款模式</label>
+                            <select id="m1-cppo" class="form-control">
+                                <option value="hsbc">光环汇丰</option>
+                                <option value="llp">光环LLP</option>
+                                <option value="contract">光环合同</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="m1-renew">Renew</label>
+                            <select id="m1-renew" class="form-control">
+                                <option value="false">否</option>
+                                <option value="true">是</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Input Section -->
+                    <div class="input-section">
+                        <h3>输入参数</h3>
+                        <div class="form-group">
+                            <label for="m1-total-price">产品含税总价</label>
+                            <input type="number" id="m1-total-price" class="form-control" placeholder="请输入含税总价" step="0.01" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="m1-channel-margin">光环Margin (%)</label>
+                            <input type="number" id="m1-channel-margin" class="form-control" placeholder="请输入Margin" step="0.1" min="0" max="100">
+                        </div>
+                        <div class="form-group">
+                            <label for="m1-tax-rate">产品税率 (%)</label>
+                            <select id="m1-tax-rate" class="form-control">
+                                <option value="0.01">1%</option>
+                                <option value="0.03">3%</option>
+                                <option value="0.06">6%</option>
+                                <option value="0.13">13%</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="m1-listing-fee">Listing Fee (%)</label>
+                            <select id="m1-listing-fee" class="form-control">
+                                <option value="0.015">1.5%</option>
+                                <option value="0.020">2.0%</option>
+                                <option value="0.025">2.5%</option>
+                                <option value="0.030">3.0%</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="button-group">
+                            <button id="m1-calculate-btn" class="btn btn-primary">计算</button>
+                            <button id="m1-clear-btn" class="btn btn-secondary">清除数据</button>
+                        </div>
+                    </div>
+
+                    <!-- Results Section -->
+                    <div class="results-section">
+                        <h3>计算结果</h3>
+                        
+                        <div class="result-group">
+                            <h4>ISV成本价</h4>
+                            <div class="result-item">
+                                <span class="result-label">ISV成本价(未税):</span>
+                                <span id="m1-isv-cost-without-tax" class="result-value">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">ISV成本价(含税):</span>
+                                <span id="m1-isv-cost-with-tax" class="result-value">-</span>
+                            </div>
+                        </div>
+
+                        <div class="result-group">
+                            <h4>分账金额(含税)</h4>
+                            <div class="result-item">
+                                <span class="result-label">光环分账:</span>
+                                <span id="m1-channel-dist" class="result-value">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">西云分账:</span>
+                                <span id="m1-xiyun-dist" class="result-value">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">ISV分账:</span>
+                                <span id="m1-isv-dist" class="result-value">-</span>
+                            </div>
+                        </div>
+
+                        <div class="result-group">
+                            <h4>发票开票金额</h4>
+                            <div class="result-item">
+                                <span class="result-label">西云给ISV:</span>
+                                <span id="m1-invoice-xiyun-isv" class="result-value">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">ISV给光环:</span>
+                                <span id="m1-invoice-isv-channel" class="result-value">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">光环给客户:</span>
+                                <span id="m1-invoice-channel-customer" class="result-value">-</span>
+                            </div>
+                        </div>
+
+                        <div id="m1-validation-result" class="validation-result" style="display: none;">
+                            <h4>价格调整</h4>
+                            <div class="result-item">
+                                <span class="result-label">调整后ISV成本价(未税):</span>
+                                <span id="m1-adjusted-price" class="result-value adjusted">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">验证含税总价:</span>
+                                <span id="m1-verified-total" class="result-value">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">迭代次数:</span>
+                                <span id="m1-iterations" class="result-value">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Scenario 2: ISV未税成本价 → 含税总价 -->
+            <section id="module2" class="calculator-module">
+                <div class="module-header">
+                    <h2>场景2：计算含税总价</h2>
+                    <p class="module-description">从ISV未税成本价计算含税总价</p>
+                </div>
+                <div class="module-content">
+                    <!-- Configuration Section -->
+                    <div class="config-section">
+                        <h3>产品配置</h3>
+                        <div class="form-group">
+                            <label for="m2-product-type">产品类型</label>
+                            <select id="m2-product-type" class="form-control">
+                                <option value="SaaS">SaaS</option>
+                                <option value="AMI">AMI</option>
+                                <option value="ProfessionalService">Professional Service</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="m2-cppo">光环CPPO付款模式</label>
+                            <select id="m2-cppo" class="form-control">
+                                <option value="hsbc">光环汇丰</option>
+                                <option value="llp">光环LLP</option>
+                                <option value="contract">光环合同</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="m2-renew">Renew</label>
+                            <select id="m2-renew" class="form-control">
+                                <option value="false">否</option>
+                                <option value="true">是</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Input Section -->
+                    <div class="input-section">
+                        <h3>输入参数</h3>
+                        <div class="form-group">
+                            <label for="m2-isv-cost-price">ISV成本价(未税)</label>
+                            <input type="number" id="m2-isv-cost-price" class="form-control" placeholder="请输入ISV成本价" step="0.001" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="m2-channel-margin">光环Margin (%)</label>
+                            <input type="number" id="m2-channel-margin" class="form-control" placeholder="请输入Margin" step="0.1" min="0" max="100">
+                        </div>
+                        <div class="form-group">
+                            <label for="m2-tax-rate">产品税率 (%)</label>
+                            <select id="m2-tax-rate" class="form-control">
+                                <option value="0.01">1%</option>
+                                <option value="0.03">3%</option>
+                                <option value="0.06">6%</option>
+                                <option value="0.13">13%</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="m2-listing-fee">Listing Fee (%)</label>
+                            <select id="m2-listing-fee" class="form-control">
+                                <option value="0.015">1.5%</option>
+                                <option value="0.020">2.0%</option>
+                                <option value="0.025">2.5%</option>
+                                <option value="0.030">3.0%</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="button-group">
+                            <button id="m2-calculate-btn" class="btn btn-primary">计算</button>
+                            <button id="m2-clear-btn" class="btn btn-secondary">清除数据</button>
+                        </div>
+                    </div>
+
+                    <!-- Results Section -->
+                    <div class="results-section">
+                        <h3>计算结果</h3>
+                        
+                        <div class="result-group">
+                            <h4>价格计算</h4>
+                            <div class="result-item">
+                                <span class="result-label">光环价格(未税):</span>
+                                <span id="m2-channel-price" class="result-value">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">产品含税总价:</span>
+                                <span id="m2-total-price" class="result-value">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">ISV成本价(含税):</span>
+                                <span id="m2-isv-cost-with-tax" class="result-value">-</span>
+                            </div>
+                        </div>
+
+                        <div class="result-group">
+                            <h4>分账金额(含税)</h4>
+                            <div class="result-item">
+                                <span class="result-label">光环分账:</span>
+                                <span id="m2-channel-dist" class="result-value">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">西云分账:</span>
+                                <span id="m2-xiyun-dist" class="result-value">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">ISV分账:</span>
+                                <span id="m2-isv-dist" class="result-value">-</span>
+                            </div>
+                        </div>
+
+                        <div class="result-group">
+                            <h4>发票开票金额</h4>
+                            <div class="result-item">
+                                <span class="result-label">西云给ISV:</span>
+                                <span id="m2-invoice-xiyun-isv" class="result-value">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">ISV给光环:</span>
+                                <span id="m2-invoice-isv-channel" class="result-value">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">光环给客户:</span>
+                                <span id="m2-invoice-channel-customer" class="result-value">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <p>亚马逊云科技Marketplace中国区产品价格和分账计算工具 | 支持 SaaS、AMI、Professional Service</p>
+    </footer>
+
+    
+    
+    
+    
+    
+    
+
+    <script>
+// ============================================
+// Constants and Data Structure Definitions
+// ============================================
+/**
+ * Constants and Data Structure Definitions
+ * 常量和数据结构定义
+ */
+
+// Product Types
+const ProductType = {
+    SAAS: 'SaaS',
+    AMI: 'AMI',
+    PROFESSIONAL_SERVICE: 'ProfessionalService'
+};
+
+// Rounding Modes
+const RoundingMode = {
+    ROUND_UP: 'ROUND_UP',           // 向上取整
+    ROUND_HALF_UP: 'ROUND_HALF_UP'  // 四舍五入
+};
+
+// Available Tax Rates
+const TAX_RATES = [0.01, 0.03, 0.06, 0.13];
+
+// Listing Fee Options
+const LISTING_FEES = {
+    WITHOUT_CPPO: [0.015, 0.020, 0.025, 0.030],  // CPPO = No
+    WITH_CPPO: [0.015, 0.020, 0.025, 0.035]      // CPPO = Yes
+};
+
+// Default Listing Fee for Renew
+const RENEW_LISTING_FEE = 0.015;
+
+/**
+ * Data Structure Definitions (for documentation)
+ * 
+ * ProductConfig: {
+ *   productType: string,  // 'SaaS' | 'AMI' | 'ProfessionalService'
+ *   cppo: boolean,
+ *   renew: boolean
+ * }
+ * 
+ * PriceInput: {
+ *   basePrice: number,
+ *   channelMargin: number,
+ *   taxRate: number,
+ *   listingFee: number
+ * }
+ * 
+ * CalculationResult: {
+ *   isvCostPriceWithoutTax: Decimal,
+ *   isvCostPriceWithTax: Decimal,
+ *   totalPriceWithTax: Decimal,
+ *   channelPriceWithoutTax: Decimal
+ * }
+ * 
+ * DistributionResult: {
+ *   channelDistribution: Decimal,
+ *   xiyunDistribution: Decimal,
+ *   isvDistribution: Decimal
+ * }
+ * 
+ * InvoiceAmounts: {
+ *   xiyunToIsv: Decimal,
+ *   isvToChannel: Decimal,
+ *   channelToCustomer: Decimal
+ * }
+ * 
+ * ValidationResult: {
+ *   originalPrice: Decimal,
+ *   adjustedPrice: Decimal,
+ *   verifiedTotalPrice: Decimal,
+ *   isAdjusted: boolean,
+ *   iterations: number
+ * }
+ */
+/**
+ * Utility Functions
+ * 工具函数
+ */
+
+/**
+ * Round up to specified decimal places (向上取整)
+ * @param {Decimal|number} value - The value to round
+ * @param {number} decimalPlaces - Number of decimal places
+ * @returns {Decimal} Rounded value
+ */
+function roundUp(value, decimalPlaces) {
+    const decimal = new Decimal(value);
+    const multiplier = new Decimal(10).pow(decimalPlaces);
+    return decimal.mul(multiplier).ceil().div(multiplier);
+}
+
+/**
+ * Round using standard rounding (四舍五入)
+ * @param {Decimal|number} value - The value to round
+ * @param {number} decimalPlaces - Number of decimal places
+ * @returns {Decimal} Rounded value
+ */
+function roundHalfUp(value, decimalPlaces) {
+    const decimal = new Decimal(value);
+    return decimal.toDecimalPlaces(decimalPlaces, Decimal.ROUND_HALF_UP);
+}
+
+/**
+ * Format price with specified decimal precision
+ * @param {Decimal|number} value - The value to format
+ * @param {number} decimalPlaces - Number of decimal places
+ * @returns {string} Formatted price string
+ */
+function formatPrice(value, decimalPlaces) {
+    const decimal = new Decimal(value);
+    return decimal.toFixed(decimalPlaces);
+}
+/**
+ * Rule Engine
+ * 业务规则引擎
+ */
+
+const RuleEngine = {
+    /**
+     * Get available listing fee options based on CPPO, Renew status, and Product Type
+     * @param {boolean} cppo - CPPO status
+     * @param {boolean} renew - Renew status
+     * @param {string} productType - Product type ('SaaS', 'AMI', 'ProfessionalService')
+     * @returns {number[]} Array of available listing fee percentages
+     */
+    getAvailableListingFees(cppo, renew, productType) {
+        // If Professional Service, only 2.5% is available
+        if (productType === ProductType.PROFESSIONAL_SERVICE) {
+            return [0.025];
+        }
+        
+        // If Renew is true, only 1.5% is available
+        if (renew) {
+            return [RENEW_LISTING_FEE];
+        }
+        
+        // Otherwise, return options based on CPPO
+        return cppo ? LISTING_FEES.WITH_CPPO : LISTING_FEES.WITHOUT_CPPO;
+    },
+    
+    /**
+     * Check if margin is editable based on CPPO status
+     * @param {boolean} cppo - CPPO status
+     * @returns {boolean} True if margin can be edited
+     */
+    isMarginEditable(cppo) {
+        return cppo;
+    },
+    
+    /**
+     * Get default margin based on CPPO status
+     * @param {boolean} cppo - CPPO status
+     * @returns {number} Default margin value
+     */
+    getDefaultMargin(cppo) {
+        // 根据光环CPPO付款模式设置Margin
+        if (cppo === 'hsbc') return 1.5; // 光环汇丰: 1.5%
+        if (cppo === 'llp') return 1; // 光环LLP: 1%
+        if (cppo === 'contract') return 3; // 光环合同: 3%
+        return 0;
+    },
+    
+    /**
+     * Check if listing fee should be auto-set based on Renew status and Product Type
+     * @param {boolean} renew - Renew status
+     * @param {string} productType - Product type ('SaaS', 'AMI', 'ProfessionalService')
+     * @returns {Object} Object with autoSet flag and value
+     */
+    shouldAutoSetListingFee(renew, productType) {
+        // Professional Service always uses 2.5%
+        if (productType === ProductType.PROFESSIONAL_SERVICE) {
+            return { autoSet: true, value: 0.025 };
+        }
+        
+        // Renew always uses 1.5%
+        if (renew) {
+            return { autoSet: true, value: RENEW_LISTING_FEE };
+        }
+        
+        return { autoSet: false, value: null };
+    }
+};
+/**
+ * Calculator Functions
+ * 计算器核心函数
+ */
+
+// ============================================
+// Module 1 Calculation Functions
+// ============================================
+
+/**
+ * Calculate ISV cost price without tax (Module 1)
+ * Formula: totalPriceWithTax / (1 + channelMargin) / (1 + taxRate)
+ * @param {number} totalPriceWithTax - Total price including tax
+ * @param {number} channelMargin - Channel partner margin (as decimal, e.g., 0.1 for 10%)
+ * @param {number} taxRate - Tax rate (as decimal, e.g., 0.13 for 13%)
+ * @returns {Decimal} ISV cost price without tax, formatted to 3 decimal places
+ */
+function calculateIsvCostPriceWithoutTax(totalPriceWithTax, channelMargin, taxRate) {
+    const total = new Decimal(totalPriceWithTax);
+    const margin = new Decimal(1).plus(channelMargin);
+    const tax = new Decimal(1).plus(taxRate);
+    
+    const result = total.div(margin).div(tax);
+    
+    // Format to 3 decimal places
+    return result.toDecimalPlaces(3, Decimal.ROUND_HALF_UP);
+}
+
+/**
+ * Calculate ISV cost price with tax (Module 1)
+ * Formula: isvCostPriceWithoutTax * (1 + taxRate)
+ * @param {Decimal|number} isvCostPriceWithoutTax - ISV cost price without tax
+ * @param {number} taxRate - Tax rate (as decimal, e.g., 0.13 for 13%)
+ * @returns {Decimal} ISV cost price with tax, formatted to 5 decimal places
+ */
+function calculateIsvCostPriceWithTax(isvCostPriceWithoutTax, taxRate) {
+    const costPrice = new Decimal(isvCostPriceWithoutTax);
+    const tax = new Decimal(1).plus(taxRate);
+    
+    const result = costPrice.mul(tax);
+    
+    // Format to 5 decimal places
+    return result.toDecimalPlaces(5, Decimal.ROUND_HALF_UP);
+}
+
+// ============================================
+// Distribution Calculation Functions
+// ============================================
+
+/**
+ * Calculate channel partner distribution (with tax)
+ * Formula: isvCostPriceWithTax * channelMargin
+ * @param {Decimal|number} isvCostPriceWithTax - ISV cost price with tax
+ * @param {number} channelMargin - Channel partner margin (as decimal)
+ * @returns {Decimal} Channel distribution amount, formatted to 5 decimal places
+ */
+function calculateChannelDistribution(isvCostPriceWithTax, channelMargin) {
+    const costPrice = new Decimal(isvCostPriceWithTax);
+    const margin = new Decimal(channelMargin);
+    
+    const result = costPrice.mul(margin);
+    
+    // Format to 5 decimal places
+    return result.toDecimalPlaces(5, Decimal.ROUND_HALF_UP);
+}
+
+/**
+ * Calculate Xiyun (platform) distribution (with tax)
+ * Formula: isvCostPriceWithTax * listingFee
+ * @param {Decimal|number} isvCostPriceWithTax - ISV cost price with tax
+ * @param {number} listingFee - Listing fee (as decimal)
+ * @returns {Decimal} Xiyun distribution amount, formatted to 5 decimal places
+ */
+function calculateXiyunDistribution(isvCostPriceWithTax, listingFee) {
+    const costPrice = new Decimal(isvCostPriceWithTax);
+    const fee = new Decimal(listingFee);
+    
+    const result = costPrice.mul(fee);
+    
+    // Format to 5 decimal places
+    return result.toDecimalPlaces(5, Decimal.ROUND_HALF_UP);
+}
+
+/**
+ * Calculate ISV distribution (with tax)
+ * Formula: isvCostPriceWithTax - xiyunDistribution
+ * @param {Decimal|number} isvCostPriceWithTax - ISV cost price with tax
+ * @param {Decimal|number} xiyunDistribution - Xiyun distribution amount
+ * @returns {Decimal} ISV distribution amount, formatted to 5 decimal places
+ */
+function calculateIsvDistribution(isvCostPriceWithTax, xiyunDistribution) {
+    const costPrice = new Decimal(isvCostPriceWithTax);
+    const xiyun = new Decimal(xiyunDistribution);
+    
+    const result = costPrice.minus(xiyun);
+    
+    // Format to 5 decimal places
+    return result.toDecimalPlaces(5, Decimal.ROUND_HALF_UP);
+}
+
+// ============================================
+// Invoice Amount Calculation Functions
+// ============================================
+
+/**
+ * Calculate invoice amounts for all parties
+ * @param {Decimal|number} xiyunDistribution - Xiyun distribution amount
+ * @param {Decimal|number} isvCostPriceWithTax - ISV cost price with tax
+ * @param {Decimal|number} totalPriceWithTax - Total price with tax
+ * @returns {Object} Invoice amounts object with xiyunToIsv, isvToChannel, channelToCustomer
+ */
+function calculateInvoiceAmounts(xiyunDistribution, isvCostPriceWithTax, totalPriceWithTax) {
+    const xiyunToIsv = new Decimal(xiyunDistribution).toDecimalPlaces(5, Decimal.ROUND_HALF_UP);
+    const isvToChannel = new Decimal(isvCostPriceWithTax).toDecimalPlaces(5, Decimal.ROUND_HALF_UP);
+    const channelToCustomer = new Decimal(totalPriceWithTax).toDecimalPlaces(2, Decimal.ROUND_HALF_UP); // 含税总价保留2位小数
+    
+    return {
+        xiyunToIsv,
+        isvToChannel,
+        channelToCustomer
+    };
+}
+
+// ============================================
+// Validation and Adjustment Engine
+// ============================================
+
+/**
+ * Round channel price based on product type
+ * @param {Decimal|number} price - Channel price without tax
+ * @param {string} productType - Product type ('SaaS', 'AMI', 'ProfessionalService')
+ * @returns {Decimal} Rounded price to 2 decimal places
+ */
+function roundChannelPrice(price, productType) {
+    const priceDecimal = new Decimal(price);
+    
+    if (productType === ProductType.SAAS || productType === ProductType.PROFESSIONAL_SERVICE) {
+        // SaaS and Professional Service: Round up to 2 decimal places
+        return roundUp(priceDecimal, 2);
+    } else {
+        // AMI: Round half up to 2 decimal places
+        return roundHalfUp(priceDecimal, 2);
+    }
+}
+
+/**
+ * Validate and adjust ISV cost price to ensure round-trip consistency
+ * @param {Decimal|number} initialPrice - Initial ISV cost price without tax
+ * @param {Decimal|number} targetTotal - Target total price with tax
+ * @param {number} channelMargin - Channel partner margin (as decimal)
+ * @param {number} taxRate - Tax rate (as decimal)
+ * @param {string} productType - Product type ('SaaS', 'AMI', 'ProfessionalService')
+ * @param {number} maxIterations - Maximum iterations for convergence (default: 1000)
+ * @returns {Object} Validation result with adjustedPrice, verifiedTotalPrice, isAdjusted, iterations
+ */
+function validateAndAdjust(initialPrice, targetTotal, channelMargin, taxRate, productType, maxIterations = 1000) {
+    let currentPrice = new Decimal(initialPrice);
+    const target = new Decimal(targetTotal);
+    let iterations = 0;
+    
+    while (iterations < maxIterations) {
+        // Calculate channel price: currentPrice * (1 + channelMargin)
+        const channelPrice = currentPrice.mul(new Decimal(1).plus(channelMargin));
+        
+        // Apply product-type-specific rounding
+        const roundedChannelPrice = roundChannelPrice(channelPrice, productType);
+        
+        // Calculate total price: roundedChannelPrice * (1 + taxRate)
+        // Round to 2 decimal places using half up (四舍五入)
+        const calculatedTotal = roundedChannelPrice.mul(new Decimal(1).plus(taxRate)).toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
+        
+        // Check if we've converged
+        if (calculatedTotal.equals(target)) {
+            return {
+                originalPrice: new Decimal(initialPrice),
+                adjustedPrice: currentPrice.toDecimalPlaces(3, Decimal.ROUND_HALF_UP),
+                verifiedTotalPrice: calculatedTotal.toDecimalPlaces(2, Decimal.ROUND_HALF_UP),
+                isAdjusted: !currentPrice.equals(new Decimal(initialPrice)),
+                iterations
+            };
+        }
+        
+        // Calculate adjustment needed
+        const diff = target.minus(calculatedTotal);
+        const adjustment = diff.div(new Decimal(1).plus(channelMargin)).div(new Decimal(1).plus(taxRate));
+        
+        // Apply adjustment
+        currentPrice = currentPrice.plus(adjustment);
+        currentPrice = currentPrice.toDecimalPlaces(3, Decimal.ROUND_HALF_UP);
+        
+        iterations++;
+    }
+    
+    // Failed to converge - return best attempt
+    const channelPrice = currentPrice.mul(new Decimal(1).plus(channelMargin));
+    const roundedChannelPrice = roundChannelPrice(channelPrice, productType);
+    const calculatedTotal = roundedChannelPrice.mul(new Decimal(1).plus(taxRate)).toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
+    
+    return {
+        originalPrice: new Decimal(initialPrice),
+        adjustedPrice: currentPrice.toDecimalPlaces(3, Decimal.ROUND_HALF_UP),
+        verifiedTotalPrice: calculatedTotal.toDecimalPlaces(2, Decimal.ROUND_HALF_UP),
+        isAdjusted: true,
+        iterations,
+        converged: false
+    };
+}
+
+// ============================================
+// Module 2 Calculation Functions
+// ============================================
+
+/**
+ * Calculate channel price without tax (Module 2)
+ * Formula: isvCostPriceWithoutTax * (1 + channelMargin), then apply product-type-specific rounding
+ * @param {Decimal|number} isvCostPriceWithoutTax - ISV cost price without tax
+ * @param {number} channelMargin - Channel partner margin (as decimal)
+ * @param {string} productType - Product type ('SaaS', 'AMI', 'ProfessionalService')
+ * @returns {Decimal} Channel price without tax, rounded to 2 decimal places
+ */
+function calculateChannelPriceWithoutTax(isvCostPriceWithoutTax, channelMargin, productType) {
+    const costPrice = new Decimal(isvCostPriceWithoutTax);
+    const margin = new Decimal(1).plus(channelMargin);
+    
+    const channelPrice = costPrice.mul(margin);
+    
+    // Apply product-type-specific rounding
+    return roundChannelPrice(channelPrice, productType);
+}
+
+/**
+ * Calculate total price with tax (Module 2)
+ * Formula: roundedChannelPrice * (1 + taxRate)
+ * @param {Decimal|number} roundedChannelPrice - Rounded channel price without tax
+ * @param {number} taxRate - Tax rate (as decimal)
+ * @returns {Decimal} Total price with tax, formatted to 2 decimal places (rounded half up)
+ */
+function calculateTotalPriceWithTax(roundedChannelPrice, taxRate) {
+    const channelPrice = new Decimal(roundedChannelPrice);
+    const tax = new Decimal(1).plus(taxRate);
+    
+    const result = channelPrice.mul(tax);
+    
+    // Format to 2 decimal places using round half up (四舍五入)
+    return result.toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
+}
+/**
+ * Application Main Logic
+ * 应用主逻辑
+ */
+
+// ============================================
+// Scenario 1 Logic (场景1)
+// ============================================
+
+const Module1 = {
+    // DOM Elements
+    elements: {
+        // Configuration
+        productType: document.getElementById('m1-product-type'),
+        cppo: document.getElementById('m1-cppo'),
+        renew: document.getElementById('m1-renew'),
+        
+        // Inputs
+        totalPrice: document.getElementById('m1-total-price'),
+        channelMargin: document.getElementById('m1-channel-margin'),
+        taxRate: document.getElementById('m1-tax-rate'),
+        listingFee: document.getElementById('m1-listing-fee'),
+        
+        // Buttons
+        calculateBtn: document.getElementById('m1-calculate-btn'),
+        clearBtn: document.getElementById('m1-clear-btn'),
+        
+        // Results - ISV Cost Prices
+        isvCostWithoutTax: document.getElementById('m1-isv-cost-without-tax'),
+        isvCostWithTax: document.getElementById('m1-isv-cost-with-tax'),
+        
+        // Results - Distributions
+        channelDist: document.getElementById('m1-channel-dist'),
+        xiyunDist: document.getElementById('m1-xiyun-dist'),
+        isvDist: document.getElementById('m1-isv-dist'),
+        
+        // Results - Invoices
+        invoiceXiyunIsv: document.getElementById('m1-invoice-xiyun-isv'),
+        invoiceIsvChannel: document.getElementById('m1-invoice-isv-channel'),
+        invoiceChannelCustomer: document.getElementById('m1-invoice-channel-customer'),
+        
+        // Validation Results
+        validationSection: document.getElementById('m1-validation-result'),
+        adjustedPrice: document.getElementById('m1-adjusted-price'),
+        verifiedTotal: document.getElementById('m1-verified-total'),
+        iterations: document.getElementById('m1-iterations')
+    },
+    
+    /**
+     * Initialize Scenario 1
+     */
+    init() {
+        this.attachEventListeners();
+        this.updateRules();
+    },
+    
+    /**
+     * Attach event listeners to all inputs
+     */
+    attachEventListeners() {
+        // Configuration changes
+        this.elements.productType.addEventListener('change', () => {
+            this.updateRules();
+        });
+        
+        this.elements.cppo.addEventListener('change', () => {
+            this.updateRules();
+        });
+        
+        this.elements.renew.addEventListener('change', () => {
+            this.updateRules();
+        });
+        
+        // Input validation
+        this.elements.totalPrice.addEventListener('input', () => {
+            this.validateInput(this.elements.totalPrice);
+        });
+        
+        this.elements.channelMargin.addEventListener('input', () => {
+            this.validateInput(this.elements.channelMargin);
+        });
+        
+        // Button clicks
+        this.elements.calculateBtn.addEventListener('click', () => {
+            this.calculate();
+        });
+        
+        this.elements.clearBtn.addEventListener('click', () => {
+            this.clearData();
+        });
+        
+        // Enter key to calculate
+        this.elements.totalPrice.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') this.calculate();
+        });
+        
+        this.elements.channelMargin.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') this.calculate();
+        });
+    },
+    
+    /**
+     * Validate input field for positive numbers
+     */
+    validateInput(inputElement) {
+        const value = parseFloat(inputElement.value);
+        
+        if (inputElement.value === '') {
+            inputElement.classList.remove('error');
+            return false;
+        }
+        
+        if (isNaN(value) || value < 0) {
+            inputElement.classList.add('error');
+            return false;
+        }
+        
+        inputElement.classList.remove('error');
+        return true;
+    },
+    
+    /**
+     * Update rules based on CPPO, Renew status, and Product Type
+     */
+    updateRules() {
+        const cppo = this.elements.cppo.value; // 直接获取值：hsbc, llp, contract
+        const renew = this.elements.renew.value === 'true';
+        const productType = this.elements.productType.value;
+        
+        // Update Listing Fee options
+        this.updateListingFeeOptions(cppo, renew, productType);
+        
+        // Update Margin editability
+        this.updateMarginEditability(cppo);
+    },
+    
+    /**
+     * Update Listing Fee options based on CPPO, Renew, and Product Type
+     */
+    updateListingFeeOptions(cppo, renew, productType) {
+        const availableFees = RuleEngine.getAvailableListingFees(cppo, renew, productType);
+        const shouldAutoSet = RuleEngine.shouldAutoSetListingFee(renew, productType);
+        
+        // Clear existing options
+        this.elements.listingFee.innerHTML = '';
+        
+        // Add available options
+        availableFees.forEach(fee => {
+            const option = document.createElement('option');
+            option.value = fee;
+            option.textContent = `${(fee * 100).toFixed(1)}%`;
+            this.elements.listingFee.appendChild(option);
+        });
+        
+        // Auto-set listing fee based on rules
+        if (shouldAutoSet.autoSet) {
+            this.elements.listingFee.value = shouldAutoSet.value;
+            this.elements.listingFee.disabled = true;
+        } else {
+            this.elements.listingFee.disabled = false;
+        }
+    },
+    
+    /**
+     * Update Margin editability based on CPPO
+     */
+    updateMarginEditability(cppo) {
+        const defaultMargin = RuleEngine.getDefaultMargin(cppo);
+        
+        // 设置Margin值
+        this.elements.channelMargin.value = defaultMargin.toString();
+        this.elements.channelMargin.disabled = true; // 光环模式下始终禁用
+    },
+    
+    /**
+     * Perform Scenario 1 calculations
+     */
+    calculate() {
+        // Get input values
+        const totalPriceWithTax = parseFloat(this.elements.totalPrice.value);
+        const channelMargin = parseFloat(this.elements.channelMargin.value) / 100; // Convert percentage to decimal
+        const taxRate = parseFloat(this.elements.taxRate.value);
+        const listingFee = parseFloat(this.elements.listingFee.value);
+        const productType = this.elements.productType.value;
+        
+        // Validate inputs
+        if (isNaN(totalPriceWithTax) || isNaN(channelMargin) || totalPriceWithTax <= 0) {
+            this.clearResults();
+            return;
+        }
+        
+        try {
+            // Step 1: Calculate ISV cost prices
+            const isvCostWithoutTax = calculateIsvCostPriceWithoutTax(totalPriceWithTax, channelMargin, taxRate);
+            const isvCostWithTax = calculateIsvCostPriceWithTax(isvCostWithoutTax, taxRate);
+            
+            // Step 2: Calculate distributions
+            const channelDist = calculateChannelDistribution(isvCostWithTax, channelMargin);
+            const xiyunDist = calculateXiyunDistribution(isvCostWithTax, listingFee);
+            const isvDist = calculateIsvDistribution(isvCostWithTax, xiyunDist);
+            
+            // Step 3: Calculate invoice amounts
+            const invoices = calculateInvoiceAmounts(xiyunDist, isvCostWithTax, totalPriceWithTax);
+            
+            // Step 4: Validate and adjust (for proper rounding)
+            const validation = validateAndAdjust(
+                isvCostWithoutTax,
+                totalPriceWithTax,
+                channelMargin,
+                taxRate,
+                productType
+            );
+            
+            // Display results
+            this.displayResults({
+                isvCostWithoutTax,
+                isvCostWithTax,
+                channelDist,
+                xiyunDist,
+                isvDist,
+                invoices,
+                validation
+            });
+            
+        } catch (error) {
+            console.error('Calculation error:', error);
+            this.clearResults();
+        }
+    },
+    
+    /**
+     * Display calculation results
+     */
+    displayResults(results) {
+        // ISV Cost Prices
+        this.elements.isvCostWithoutTax.textContent = formatPrice(results.isvCostWithoutTax, 3);
+        this.elements.isvCostWithTax.textContent = formatPrice(results.isvCostWithTax, 5);
+        
+        // Distributions
+        this.elements.channelDist.textContent = formatPrice(results.channelDist, 5);
+        this.elements.xiyunDist.textContent = formatPrice(results.xiyunDist, 5);
+        this.elements.isvDist.textContent = formatPrice(results.isvDist, 5);
+        
+        // Invoices
+        this.elements.invoiceXiyunIsv.textContent = formatPrice(results.invoices.xiyunToIsv, 5);
+        this.elements.invoiceIsvChannel.textContent = formatPrice(results.invoices.isvToChannel, 5);
+        this.elements.invoiceChannelCustomer.textContent = formatPrice(results.invoices.channelToCustomer, 2); // 光环给客户的发票金额是含税总价，保留2位小数
+        
+        // Validation results (show if adjusted)
+        if (results.validation.isAdjusted) {
+            this.elements.validationSection.style.display = 'block';
+            this.elements.adjustedPrice.textContent = formatPrice(results.validation.adjustedPrice, 3);
+            this.elements.verifiedTotal.textContent = formatPrice(results.validation.verifiedTotalPrice, 2); // 验证含税总价也保留2位小数
+            this.elements.iterations.textContent = results.validation.iterations;
+        } else {
+            this.elements.validationSection.style.display = 'none';
+        }
+    },
+    
+    /**
+     * Clear all results
+     */
+    clearResults() {
+        // ISV Cost Prices
+        this.elements.isvCostWithoutTax.textContent = '-';
+        this.elements.isvCostWithTax.textContent = '-';
+        
+        // Distributions
+        this.elements.channelDist.textContent = '-';
+        this.elements.xiyunDist.textContent = '-';
+        this.elements.isvDist.textContent = '-';
+        
+        // Invoices
+        this.elements.invoiceXiyunIsv.textContent = '-';
+        this.elements.invoiceIsvChannel.textContent = '-';
+        this.elements.invoiceChannelCustomer.textContent = '-';
+        
+        // Hide validation section
+        this.elements.validationSection.style.display = 'none';
+    },
+    
+    /**
+     * Clear all input data and results
+     */
+    clearData() {
+        // Reset configuration to defaults
+        this.elements.productType.value = 'SaaS';
+        this.elements.cppo.value = 'hsbc';
+        this.elements.renew.value = 'false';
+        
+        // Clear inputs
+        this.elements.totalPrice.value = '';
+        this.elements.channelMargin.value = '';
+        this.elements.taxRate.value = '0.01';
+        
+        // Remove error states
+        this.elements.totalPrice.classList.remove('error');
+        this.elements.channelMargin.classList.remove('error');
+        
+        // Update rules and clear results
+        this.updateRules();
+        this.clearResults();
+    }
+};
+
+// ============================================
+// Scenario 2 Logic (场景2)
+// ============================================
+
+const Module2 = {
+    // DOM Elements
+    elements: {
+        // Configuration
+        productType: document.getElementById('m2-product-type'),
+        cppo: document.getElementById('m2-cppo'),
+        renew: document.getElementById('m2-renew'),
+        
+        // Inputs
+        isvCostPrice: document.getElementById('m2-isv-cost-price'),
+        channelMargin: document.getElementById('m2-channel-margin'),
+        taxRate: document.getElementById('m2-tax-rate'),
+        listingFee: document.getElementById('m2-listing-fee'),
+        
+        // Buttons
+        calculateBtn: document.getElementById('m2-calculate-btn'),
+        clearBtn: document.getElementById('m2-clear-btn'),
+        
+        // Results - Prices
+        channelPrice: document.getElementById('m2-channel-price'),
+        totalPrice: document.getElementById('m2-total-price'),
+        isvCostWithTax: document.getElementById('m2-isv-cost-with-tax'),
+        
+        // Results - Distributions
+        channelDist: document.getElementById('m2-channel-dist'),
+        xiyunDist: document.getElementById('m2-xiyun-dist'),
+        isvDist: document.getElementById('m2-isv-dist'),
+        
+        // Results - Invoices
+        invoiceXiyunIsv: document.getElementById('m2-invoice-xiyun-isv'),
+        invoiceIsvChannel: document.getElementById('m2-invoice-isv-channel'),
+        invoiceChannelCustomer: document.getElementById('m2-invoice-channel-customer')
+    },
+    
+    /**
+     * Initialize Scenario 2
+     */
+    init() {
+        this.attachEventListeners();
+        this.updateRules();
+    },
+    
+    /**
+     * Attach event listeners to all inputs
+     */
+    attachEventListeners() {
+        // Configuration changes
+        this.elements.productType.addEventListener('change', () => {
+            this.updateRules();
+        });
+        
+        this.elements.cppo.addEventListener('change', () => {
+            this.updateRules();
+        });
+        
+        this.elements.renew.addEventListener('change', () => {
+            this.updateRules();
+        });
+        
+        // Input validation
+        this.elements.isvCostPrice.addEventListener('input', () => {
+            this.validateInput(this.elements.isvCostPrice);
+        });
+        
+        this.elements.channelMargin.addEventListener('input', () => {
+            this.validateInput(this.elements.channelMargin);
+        });
+        
+        // Button clicks
+        this.elements.calculateBtn.addEventListener('click', () => {
+            this.calculate();
+        });
+        
+        this.elements.clearBtn.addEventListener('click', () => {
+            this.clearData();
+        });
+        
+        // Enter key to calculate
+        this.elements.isvCostPrice.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') this.calculate();
+        });
+        
+        this.elements.channelMargin.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') this.calculate();
+        });
+    },
+    
+    /**
+     * Validate input field for positive numbers
+     */
+    validateInput(inputElement) {
+        const value = parseFloat(inputElement.value);
+        
+        if (inputElement.value === '') {
+            inputElement.classList.remove('error');
+            return false;
+        }
+        
+        if (isNaN(value) || value < 0) {
+            inputElement.classList.add('error');
+            return false;
+        }
+        
+        inputElement.classList.remove('error');
+        return true;
+    },
+    
+    /**
+     * Update rules based on CPPO, Renew status, and Product Type
+     */
+    updateRules() {
+        const cppo = this.elements.cppo.value; // 直接获取值：hsbc, llp, contract
+        const renew = this.elements.renew.value === 'true';
+        const productType = this.elements.productType.value;
+        
+        // Update Listing Fee options
+        this.updateListingFeeOptions(cppo, renew, productType);
+        
+        // Update Margin editability
+        this.updateMarginEditability(cppo);
+    },
+    
+    /**
+     * Update Listing Fee options based on CPPO, Renew, and Product Type
+     */
+    updateListingFeeOptions(cppo, renew, productType) {
+        const availableFees = RuleEngine.getAvailableListingFees(cppo, renew, productType);
+        const shouldAutoSet = RuleEngine.shouldAutoSetListingFee(renew, productType);
+        
+        // Clear existing options
+        this.elements.listingFee.innerHTML = '';
+        
+        // Add available options
+        availableFees.forEach(fee => {
+            const option = document.createElement('option');
+            option.value = fee;
+            option.textContent = `${(fee * 100).toFixed(1)}%`;
+            this.elements.listingFee.appendChild(option);
+        });
+        
+        // Auto-set listing fee based on rules
+        if (shouldAutoSet.autoSet) {
+            this.elements.listingFee.value = shouldAutoSet.value;
+            this.elements.listingFee.disabled = true;
+        } else {
+            this.elements.listingFee.disabled = false;
+        }
+    },
+    
+    /**
+     * Update Margin editability based on CPPO
+     */
+    updateMarginEditability(cppo) {
+        const defaultMargin = RuleEngine.getDefaultMargin(cppo);
+        
+        // 设置Margin值
+        this.elements.channelMargin.value = defaultMargin.toString();
+        this.elements.channelMargin.disabled = true; // 光环模式下始终禁用
+    },
+    
+    /**
+     * Perform Scenario 2 calculations
+     */
+    calculate() {
+        // Get input values
+        const isvCostPriceWithoutTax = parseFloat(this.elements.isvCostPrice.value);
+        const channelMargin = parseFloat(this.elements.channelMargin.value) / 100; // Convert percentage to decimal
+        const taxRate = parseFloat(this.elements.taxRate.value);
+        const listingFee = parseFloat(this.elements.listingFee.value);
+        const productType = this.elements.productType.value;
+        
+        // Validate inputs
+        if (isNaN(isvCostPriceWithoutTax) || isNaN(channelMargin) || isvCostPriceWithoutTax <= 0) {
+            this.clearResults();
+            return;
+        }
+        
+        try {
+            // Step 1: Calculate channel price (with product-type-specific rounding)
+            const channelPriceWithoutTax = calculateChannelPriceWithoutTax(isvCostPriceWithoutTax, channelMargin, productType);
+            
+            // Step 2: Calculate total price with tax
+            const totalPriceWithTax = calculateTotalPriceWithTax(channelPriceWithoutTax, taxRate);
+            
+            // Step 3: Calculate ISV cost price with tax
+            const isvCostWithTax = calculateIsvCostPriceWithTax(isvCostPriceWithoutTax, taxRate);
+            
+            // Step 4: Calculate distributions
+            const channelDist = calculateChannelDistribution(isvCostWithTax, channelMargin);
+            const xiyunDist = calculateXiyunDistribution(isvCostWithTax, listingFee);
+            const isvDist = calculateIsvDistribution(isvCostWithTax, xiyunDist);
+            
+            // Step 5: Calculate invoice amounts
+            const invoices = calculateInvoiceAmounts(xiyunDist, isvCostWithTax, totalPriceWithTax);
+            
+            // Display results
+            this.displayResults({
+                channelPriceWithoutTax,
+                totalPriceWithTax,
+                isvCostWithTax,
+                channelDist,
+                xiyunDist,
+                isvDist,
+                invoices
+            });
+            
+        } catch (error) {
+            console.error('Calculation error:', error);
+            this.clearResults();
+        }
+    },
+    
+    /**
+     * Display calculation results
+     */
+    displayResults(results) {
+        // Prices
+        this.elements.channelPrice.textContent = formatPrice(results.channelPriceWithoutTax, 5);
+        this.elements.totalPrice.textContent = formatPrice(results.totalPriceWithTax, 2); // 产品含税总价保留2位小数
+        this.elements.isvCostWithTax.textContent = formatPrice(results.isvCostWithTax, 5);
+        
+        // Distributions
+        this.elements.channelDist.textContent = formatPrice(results.channelDist, 5);
+        this.elements.xiyunDist.textContent = formatPrice(results.xiyunDist, 5);
+        this.elements.isvDist.textContent = formatPrice(results.isvDist, 5);
+        
+        // Invoices
+        this.elements.invoiceXiyunIsv.textContent = formatPrice(results.invoices.xiyunToIsv, 5);
+        this.elements.invoiceIsvChannel.textContent = formatPrice(results.invoices.isvToChannel, 5);
+        this.elements.invoiceChannelCustomer.textContent = formatPrice(results.invoices.channelToCustomer, 2); // 光环给客户的发票金额也是含税总价，保留2位小数
+    },
+    
+    /**
+     * Clear all results
+     */
+    clearResults() {
+        // Prices
+        this.elements.channelPrice.textContent = '-';
+        this.elements.totalPrice.textContent = '-';
+        this.elements.isvCostWithTax.textContent = '-';
+        
+        // Distributions
+        this.elements.channelDist.textContent = '-';
+        this.elements.xiyunDist.textContent = '-';
+        this.elements.isvDist.textContent = '-';
+        
+        // Invoices
+        this.elements.invoiceXiyunIsv.textContent = '-';
+        this.elements.invoiceIsvChannel.textContent = '-';
+        this.elements.invoiceChannelCustomer.textContent = '-';
+    },
+    
+    /**
+     * Clear all input data and results
+     */
+    clearData() {
+        // Reset configuration to defaults
+        this.elements.productType.value = 'SaaS';
+        this.elements.cppo.value = 'hsbc';
+        this.elements.renew.value = 'false';
+        
+        // Clear inputs
+        this.elements.isvCostPrice.value = '';
+        this.elements.channelMargin.value = '';
+        this.elements.taxRate.value = '0.01';
+        
+        // Remove error states
+        this.elements.isvCostPrice.classList.remove('error');
+        this.elements.channelMargin.classList.remove('error');
+        
+        // Update rules and clear results
+        this.updateRules();
+        this.clearResults();
+    }
+};
+
+// ============================================
+// Application Initialization
+// ============================================
+
+document.addEventListener('DOMContentLoaded', () => {
+    Module1.init();
+    Module2.init();
+});
+
+    </script>
+</body>
+</html>
